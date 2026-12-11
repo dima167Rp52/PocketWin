@@ -1,0 +1,80 @@
+name: Build PocketWin
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build Android APK (ARM64)
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+
+    steps:
+      - name: Checkout PocketWin
+        uses: actions/checkout@v4
+
+      - name: Checkout Winlator engine and submodules
+        uses: actions/checkout@v4
+        with:
+          repository: dima167Rp52/winlator
+          ref: main
+          path: engine
+          submodules: recursive
+          fetch-depth: 0
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install Android build components
+        run: |
+          yes | sdkmanager --licenses >/dev/null
+          sdkmanager \
+            "platform-tools" \
+            "platforms;android-35" \
+            "build-tools;35.0.0" \
+            "ndk;24.0.8215888" \
+            "cmake;3.22.1"
+
+      - name: Apply PocketWin branding
+        run: python3 scripts/brand_pocketwin.py --engine-dir engine
+
+      - name: Build APK
+        working-directory: engine/app
+        run: |
+          chmod +x ./gradlew
+          printf 'sdk.dir=%s\n' "$ANDROID_SDK_ROOT" > local.properties
+          ./gradlew --no-daemon --stacktrace assembleDebug
+
+      - name: Prepare APK
+        shell: bash
+        run: |
+          APK="$(find engine/app/app/build/outputs/apk/debug -maxdepth 1 -type f -name '*.apk' -print -quit)"
+          if [ -z "$APK" ]; then
+            echo "APK was not produced by Gradle." >&2
+            exit 1
+          fi
+          cp "$APK" PocketWin-debug.apk
+          sha256sum PocketWin-debug.apk > PocketWin-debug.apk.sha256
+          ls -lh PocketWin-debug.apk
+
+      - name: Upload installable APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: PocketWin-Android-ARM64
+          path: |
+            PocketWin-debug.apk
+            PocketWin-debug.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
