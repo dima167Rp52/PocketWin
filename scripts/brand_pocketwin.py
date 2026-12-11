@@ -14,7 +14,7 @@ from pathlib import Path
 
 
 APP_NAME_PATTERN = re.compile(
-    r'(<string\\s+name="app_name">).*?(</string>)',
+    r'(<string\s+name="app_name">).*?(</string>)',
     flags=re.DOTALL,
 )
 
@@ -37,7 +37,7 @@ def main() -> int:
     for strings_file in sorted(resources_dir.glob("values*/strings.xml")):
         source = strings_file.read_text(encoding="utf-8")
         updated, count = APP_NAME_PATTERN.subn(
-            r"\\1PocketWin\\2",
+            r"\1PocketWin\2",
             source,
             count=1,
         )
