@@ -34,7 +34,8 @@ This uses the engine's existing file manager and Run action. It is not yet a sep
 
 - This build targets **ARM64 (arm64-v8a)** and Android 8.0 or newer.
 - PocketWin uses Android package ID `com.pocketwin`, separate from the upstream Java namespace `com.winlator`.
-- **2 GB RAM and 2 GB storage are not guaranteed limits.** Wine system files and containers use additional storage, and some Windows programs need more than 2 GB RAM. We have not verified this build on a device with only those resources.
+- **20 GB is an optional GPU-memory limit/display value in the DXVK, Turnip, Vortek and WineD3D settings.** It does not add physical RAM or VRAM to the Android device. The default automatic value is safer and uses the memory actually exposed by the device/driver.
+- **System RAM and storage are hardware-limited.** Wine system files and containers use additional storage, and Windows programs may need more memory than the device has. We have not verified a 20 GB physical-memory configuration.
 - Windows x86/x64 compatibility does not mean every game will work or perform well. GPU support, graphics drivers and the device's CPU matter.
 
 ## Minecraft Java Edition
