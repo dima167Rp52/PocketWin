@@ -61,7 +61,7 @@ def extend_memory_choices(arrays_file: Path) -> None:
                 additions.append(f"        <item>{size}</item>")
 
         if additions:
-            new_body = body.rstrip() + "\\n" + "\\n".join(additions) + "\\n    "
+            new_body = body.rstrip() + "\n" + "\n".join(additions) + "\n    "
             content = content[:match.start(2)] + new_body + content[match.end(2):]
 
     arrays_file.write_text(content, encoding="utf-8")
