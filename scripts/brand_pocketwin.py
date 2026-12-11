@@ -39,8 +39,8 @@ def main() -> int:
 
     source = strings_file.read_text(encoding="utf-8")
     updated, count = re.subn(
-        r'(<string\\s+name="app_name">).*?(</string>)',
-        r"\\1PocketWin\\2",
+        r'(<string\s+name="app_name">).*?(</string>)',
+        r"\1PocketWin\2",
         source,
         count=1,
     )
