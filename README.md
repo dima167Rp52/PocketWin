@@ -1,2 +1,45 @@
 # PocketWin
-Android environment for running Java games and Windows applications.
+
+PocketWin is an Android ARM64 build for running compatible Windows applications.
+
+## First prototype
+
+The first APK is built from the Winlator engine in [dima167Rp52/winlator](https://github.com/dima167Rp52/winlator), which uses Wine and Box86/Box64 to run Windows software on Android. PocketWin applies its own app display name and builds an installable APK.
+
+This is a real compatibility layer, not a fake button that merely opens an EXE file. It still cannot run every Windows program: compatibility depends on the app, Android device, CPU/GPU and drivers.
+
+## Build and download
+
+GitHub Actions builds the APK automatically when a commit is pushed to `main`. You can also start it manually:
+
+1. Open the **Actions** tab.
+2. Select **Build PocketWin**.
+3. Press **Run workflow**.
+4. When the build succeeds, open the run and download **PocketWin-Android-ARM64** from Artifacts.
+5. Extract the ZIP and install `PocketWin-debug.apk` on an ARM64 Android device.
+
+The APK is a debug build. GitHub Actions artifacts are kept for 14 days.
+
+## Running an EXE
+
+1. Open PocketWin and let its first-time system setup finish.
+2. Create a Wine container.
+3. Make the Windows program accessible to the container using its file browser.
+4. Add a shortcut for the program and press **Run**.
+
+Some EXE files need extra Windows components or a different container configuration.
+
+## Device limits and compatibility
+
+- This build targets **ARM64 (arm64-v8a)** and Android 8.0 or newer.
+- The upstream engine has fixed internal paths and the Android package ID remains `com.winlator` in this first prototype. If the official Winlator app is already installed, the two builds may conflict. Back up its containers before replacing or uninstalling anything.
+- **2 GB RAM and 2 GB storage are not guaranteed limits.** Wine system files and containers use additional storage, and some Windows programs need more than 2 GB RAM. We have not verified this build on a device with only those resources.
+- Windows x86/x64 compatibility does not mean every game will work or perform well. GPU support, graphics drivers and the device's CPU matter.
+
+## Minecraft Java Edition
+
+Minecraft Java Edition is a Java game, not a normal Windows EXE. This first build is the Windows-program runner; a dedicated Java runtime/launcher path will need to be added and tested separately.
+
+## Licensing
+
+The PocketWin-specific build script and project documentation are covered by the MIT License in this repository. The Android execution engine is fetched from the Winlator source repository and remains under its original LGPL-2.1 license and the licenses of its other components. The MIT License does not replace or relicense third-party code.
