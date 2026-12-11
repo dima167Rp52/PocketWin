@@ -4,7 +4,7 @@ PocketWin is an Android ARM64 build for running compatible Windows applications.
 
 ## First prototype
 
-The first APK is built from the Winlator engine in [dima167Rp52/winlator](https://github.com/dima167Rp52/winlator), which uses Wine and Box86/Box64 to run Windows software on Android. PocketWin applies its own app display name and builds an installable APK.
+The first APK is built from the Winlator engine in [dima167Rp52/winlator](https://github.com/dima167Rp52/winlator), which uses Wine and Box86/Box64 to run Windows software on Android. PocketWin applies its own app name and Android package ID while retaining the engine's Java namespace.
 
 This is a real compatibility layer, not a fake button that merely opens an EXE file. It still cannot run every Windows program: compatibility depends on the app, Android device, CPU/GPU and drivers.
 
@@ -33,7 +33,7 @@ This uses the engine's existing file manager and Run action. It is not yet a sep
 ## Device limits and compatibility
 
 - This build targets **ARM64 (arm64-v8a)** and Android 8.0 or newer.
-- The upstream engine has fixed internal paths and the Android package ID remains `com.winlator` in this first prototype. If the official Winlator app is already installed, the two builds may conflict. Back up its containers before replacing or uninstalling anything.
+- PocketWin uses Android package ID `com.pocketwin`, separate from the upstream Java namespace `com.winlator`.
 - **2 GB RAM and 2 GB storage are not guaranteed limits.** Wine system files and containers use additional storage, and some Windows programs need more than 2 GB RAM. We have not verified this build on a device with only those resources.
 - Windows x86/x64 compatibility does not mean every game will work or perform well. GPU support, graphics drivers and the device's CPU matter.
 
