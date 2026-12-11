@@ -20,14 +20,15 @@ GitHub Actions builds the APK automatically when a commit is pushed to `main`. Y
 
 The APK is a debug build. GitHub Actions artifacts are kept for 14 days.
 
-## Running an EXE
+## Run an EXE
 
-1. Open PocketWin and let its first-time system setup finish.
-2. Create a Wine container.
-3. Make the Windows program accessible to the container using its file browser.
-4. Add a shortcut for the program and press **Run**.
+1. Copy the `.exe` file to the Android device's **Downloads** folder.
+2. Open PocketWin and finish its first-time system-file setup.
+3. Create a Wine container.
+4. Open that container's file manager and open drive **D:** (the Android Downloads folder).
+5. Tap the EXE file. PocketWin opens the container display and asks Wine to run it.
 
-Some EXE files need extra Windows components or a different container configuration.
+This uses the engine's existing file manager and Run action. It is not yet a separate one-screen file-upload launcher.
 
 ## Device limits and compatibility
 
