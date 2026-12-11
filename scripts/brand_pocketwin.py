@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Brand the Winlator engine as PocketWin without changing its Java namespace.
+"""Brand the Winlator engine as PocketWin and expose larger GPU memory limits.
 
-Winlator's Java classes intentionally remain in com.winlator, while Android's
-installed application ID and runtime-private paths use com.pocketwin. Keeping
-those concepts separate avoids changing dozens of Java package declarations.
+The upstream Java namespace intentionally remains com.winlator. The Android
+application ID and runtime-private paths use com.pocketwin.
 """
 
 from __future__ import annotations
@@ -40,6 +39,35 @@ def replace_in_file(path: Path, old: str, new: str) -> None:
     path.write_text(content.replace(old, new), encoding="utf-8")
 
 
+def extend_memory_choices(arrays_file: Path) -> None:
+    """Add optional 16/20 GB values to GPU memory settings."""
+    if not arrays_file.is_file():
+        raise SystemExit(f"Android arrays resource not found: {arrays_file}")
+
+    content = arrays_file.read_text(encoding="utf-8")
+    for array_name in ("max_device_memory_entries", "video_memory_size_entries"):
+        pattern = re.compile(
+            rf'(<string-array\s+name="{re.escape(array_name)}"[^>]*>)(.*?)(</string-array>)',
+            flags=re.DOTALL,
+        )
+        match = pattern.search(content)
+        if not match:
+            raise SystemExit(f"Could not find string-array {array_name!r}")
+
+        body = match.group(2)
+        additions = []
+        for size in ("16 GB", "20 GB"):
+            if f"<item>{size}</item>" not in body:
+                additions.append(f"        <item>{size}</item>")
+
+        if additions:
+            new_body = body.rstrip() + "\\n" + "\\n".join(additions) + "\\n    "
+            content = content[:match.start(2)] + new_body + content[match.end(2):]
+
+    arrays_file.write_text(content, encoding="utf-8")
+    print("Added optional 16 GB and 20 GB GPU memory values.")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument(
@@ -51,7 +79,8 @@ def main() -> int:
     args = parser.parse_args()
 
     module_dir = args.engine_dir / "app" / "app"
-    resources_dir = module_dir / "src" / "main" / "res"
+    main_dir = module_dir / "src" / "main"
+    resources_dir = main_dir / "res"
     if not resources_dir.is_dir():
         raise SystemExit(f"Android resources directory not found: {resources_dir}")
 
@@ -71,6 +100,9 @@ def main() -> int:
     if not patched_locales:
         raise SystemExit("No app_name string was found in Android string resources")
 
+    # Increase available GPU memory limit choices, not physical Android RAM.
+    extend_memory_choices(resources_dir / "values" / "arrays.xml")
+
     # Give PocketWin its own Android package identity while keeping the Java
     # namespace com.winlator so existing imports and generated R references work.
     replace_once(
@@ -79,14 +111,12 @@ def main() -> int:
         "applicationId 'com.pocketwin'",
     )
 
-    main_dir = module_dir / "src" / "main"
     replace_once(
         main_dir / "AndroidManifest.xml",
         'android:authorities="com.winlator.FileProvider"',
         'android:authorities="com.pocketwin.FileProvider"',
     )
 
-    # FileProvider authority must match AndroidManifest.xml.
     replace_once(
         main_dir / "java" / "com" / "winlator" / "core" / "FileUtils.java",
         '"com.winlator.FileProvider"',
@@ -107,6 +137,7 @@ def main() -> int:
         print(f"Application label changed to PocketWin: {path}")
     print("Android application ID changed to com.pocketwin.")
     print("Java source namespace remains com.winlator for engine compatibility.")
+    print("20 GB is an optional GPU-memory setting, not extra physical RAM.")
     return 0
 
 
