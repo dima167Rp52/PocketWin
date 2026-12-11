@@ -30,6 +30,8 @@ The APK is a debug build. GitHub Actions artifacts are kept for 14 days.
 
 This uses the engine's existing file manager and Run action. It is not yet a separate one-screen file-upload launcher.
 
+**First launch note:** PocketWin installs and unpacks its Wine system files the first time it starts. That one-time setup can be slow on a slower device or storage. Later launches should reuse the installed files unless a system update is required. Increasing the GPU-memory limit does not speed up this extraction.
+
 ## Device limits and compatibility
 
 - This build targets **ARM64 (arm64-v8a)** and Android 8.0 or newer.
