@@ -50,12 +50,15 @@ jobs:
       - name: Apply PocketWin branding
         run: python3 scripts/brand_pocketwin.py --engine-dir engine
 
+      - name: Set up Gradle dependency cache
+        uses: gradle/actions/setup-gradle@v4
+
       - name: Build APK
         working-directory: engine/app
         run: |
           chmod +x ./gradlew
           printf 'sdk.dir=%s\n' "$ANDROID_SDK_ROOT" > local.properties
-          ./gradlew --no-daemon --stacktrace assembleDebug
+          ./gradlew --no-daemon --build-cache --parallel --max-workers=2 --stacktrace assembleDebug
 
       - name: Prepare APK
         shell: bash
